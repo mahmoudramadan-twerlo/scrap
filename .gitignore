@@ -1,0 +1,118 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Virtual environments
+.env
+.venv/
+venv/
+ENV/
+
+# Environment variables
+.env.local
+.env.*.local
+.envrc
+*.env
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+pip-wheel-metadata/
+wheelhouse/
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage reports
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+htmlcov/
+
+# Django / Flask / FastAPI specific
+instance/
+.webassets-cache
+db.sqlite3
+scraping.db
+
+# Scraped / generated data
+data/scraped_content/
+data/markdown_output/
+data/vector_db/
+data/uploads/
+
+# Logs
+*.log
+logs/
+*.out
+*.err
+
+# Jupyter notebooks
+.ipynb_checkpoints
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*.bak
+
+# Docker
+*.pid
+*.seed
+docker-compose.override.yml
+docker-data/
+.docker/
+
+# Node.js (if frontend assets are built in static/)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Static build outputs
+app/static/css/*.map
+app/static/js/*.map
+app/static/js/bundle.js
+app/static/js/bundle.js.map
+
+# OS-specific
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Backup files
+*~
+*.tmp
+*.temp
+
+data/
+note/
+scraped_content/
+markdown_output/
+vector_db/
+uploads/

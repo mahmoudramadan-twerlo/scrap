@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Scraper Dashboard</title>
+    <!-- In dashboard.html -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/script.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Web Scraper Dashboard</h1>
+            <p>Comprehensive web scraping with content processing and search capabilities</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('scraping')">Scraping</button>
+            <button class="tab" onclick="switchTab('analysis')">Website Analysis</button>
+            <button class="tab" onclick="switchTab('tasks')">Tasks</button>
+            <button class="tab" onclick="switchTab('search')">Search</button>
+            <button class="tab" onclick="switchTab('files')">Files</button>
+        </div>
+
+        <!-- Scraping Tab -->
+        <div id="scraping-tab" class="content">
+            <h2>Start Web Scraping</h2>
+            
+            <div class="grid">
+                <div>
+                    <div class="form-group">
+                        <label>Website URL</label>
+                        <input type="url" id="base_url" placeholder="https://example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Website Type</label>
+                        <select id="website_type">
+                            <option value="general">General</option>
+                            <option value="documentation">Documentation</option>
+                            <option value="blog">Blog</option>
+                            <option value="ecommerce">E-commerce</option>
+                            <option value="news">News</option>
+                            <option value="forum">Forum</option>
+                            <option value="wiki">Wiki</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Maximum Pages</label>
+                        <input type="number" id="max_pages" value="100" min="1" max="10000">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Delay (seconds)</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="number" id="delay_min" placeholder="Min" value="1.0" step="0.1" min="0.1">
+                            <input type="number" id="delay_max" placeholder="Max" value="3.0" step="0.1" min="0.1">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="use_selenium" checked>
+                            Use Selenium (for JavaScript-heavy sites)
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="save_html" checked>
+                            Save HTML files
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="respect_robots">
+                            Respect robots.txt
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Max Workers</label>
+                        <input type="number" id="max_workers" value="3" min="1" max="10">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Include Patterns (one per line)</label>
+                        <textarea id="include_patterns" rows="3" placeholder=".*\.html        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);#10;.*docs.*"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Exclude Patterns (one per line)</label>
+                        <textarea id="exclude_patterns" rows="3" placeholder=".*\.pdf        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);#10;.*\/search\?.*"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="startScraping()">Start Scraping</button>
+            <button class="btn btn-secondary" onclick="generateQuickConfig()">Quick Config</button>
+        </div>
+
+        <!-- Analysis Tab -->
+        <div id="analysis-tab" class="content hidden">
+            <h2>Website Analysis</h2>
+            <p>Analyze a website's structure to get optimal scraping recommendations.</p>
+
+            <div class="form-group">
+                <label>Website URL</label>
+                <input type="url" id="analysis_url" placeholder="https://example.com">
+            </div>
+
+            <button class="btn" onclick="analyzeWebsite()">Analyze Website</button>
+
+            <div id="analysis-results" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- Tasks Tab -->
+        <div id="tasks-tab" class="content hidden">
+            <h2>Active & Completed Tasks</h2>
+            <button class="btn btn-secondary" onclick="refreshTasks()">Refresh Tasks</button>
+            
+            <div id="tasks-list" style="margin-top: 20px;">
+                <p>Loading tasks...</p>
+            </div>
+        </div>
+
+        <!-- Search Tab -->
+        <div id="search-tab" class="content hidden">
+            <h2>Search Scraped Content</h2>
+            <p>Search through your scraped and processed content using semantic similarity.</p>
+
+            <div class="form-group">
+                <label>Search Query</label>
+                <input type="text" id="search_query" placeholder="Enter your search query">
+            </div>
+
+            <div class="form-group">
+                <label>Database Path</label>
+                <input type="text" id="search_db_path" value="vector_db">
+            </div>
+
+            <div class="form-group">
+                <label>Number of Results</label>
+                <input type="number" id="search_results" value="5" min="1" max="20">
+            </div>
+
+            <button class="btn" onclick="searchContent()">Search</button>
+
+            <div id="search-results" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- Files Tab -->
+        <div id="files-tab" class="content hidden">
+            <h2>Scraped Content Files</h2>
+            <button class="btn btn-secondary" onclick="refreshFiles()">Refresh Files</button>
+            
+            <div id="files-list" style="margin-top: 20px;">
+                <p>Loading files...</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

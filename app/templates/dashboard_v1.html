@@ -1,0 +1,52 @@
+<!-- templates/dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Scraper Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Web Scraper Dashboard</h1>
+            <nav>
+                <a href="/">API Docs</a>
+                <a href="/docs">Swagger UI</a>
+                <a href="/redoc">ReDoc</a>
+            </nav>
+        </header>
+        
+        <main>
+            <section class="card">
+                <h2>Scraping Tasks</h2>
+                <p>Monitor and manage your scraping tasks</p>
+                <a href="/docs#/scraping" class="button">View Scraping API</a>
+            </section>
+            
+            <section class="card">
+                <h2>Content Processing</h2>
+                <p>Convert and process scraped content</p>
+                <a href="/docs#/content" class="button">View Content API</a>
+            </section>
+            
+            <section class="card">
+                <h2>Website Analysis</h2>
+                <p>Analyze website structure</p>
+                <a href="/docs#/analysis" class="button">View Analysis API</a>
+            </section>
+            
+            <section class="card">
+                <h2>File Management</h2>
+                <p>Manage scraped files and downloads</p>
+                <a href="/docs#/files" class="button">View Files API</a>
+            </section>
+        </main>
+        
+        <footer>
+            <p>FastAPI Web Scraper - Built with ❤️</p>
+        </footer>
+    </div>
+</body>
+</html>

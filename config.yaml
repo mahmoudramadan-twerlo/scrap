@@ -1,0 +1,306 @@
+# This configuration works for any website type. Customize the settings below
+# based on your target website's characteristics.
+
+# =============================================================================
+# BASIC SETTINGS
+# =============================================================================
+
+# Target website URL (REQUIRED - change this to your target site)
+base_url: "https://example.com"
+
+# Maximum number of pages to scrape
+max_pages: 1000
+
+# Delay between requests (seconds) - adjust based on website's rate limits
+delay_min: 1.0
+delay_max: 3.0
+
+# Request timeout (seconds)
+timeout: 30
+
+# =============================================================================
+# WEBSITE TYPE CONFIGURATIONS
+# =============================================================================
+# Uncomment and modify the section that matches your target website type
+
+# FOR DOCUMENTATION SITES (like readthedocs, gitbook, etc.)
+# website_type: "documentation"
+# include_patterns:
+#   - ".*\\.html$"
+#   - ".*docs.*"
+#   - ".*documentation.*"
+# exclude_patterns:
+#   - ".*\\.pdf$"
+#   - ".*\\.zip$"
+#   - ".*\\/search\\?.*"
+#   - ".*\\/edit.*"
+
+# FOR E-COMMERCE SITES
+# website_type: "ecommerce"
+# include_patterns:
+#   - ".*\\/product\\/.*"
+#   - ".*\\/category\\/.*"
+#   - ".*\\/shop\\/.*"
+# exclude_patterns:
+#   - ".*\\/cart.*"
+#   - ".*\\/checkout.*"
+#   - ".*\\/account.*"
+#   - ".*\\.js$"
+#   - ".*\\.css$"
+
+# FOR BLOG/NEWS SITES
+# website_type: "blog"
+# include_patterns:
+#   - ".*\\/post\\/.*"
+#   - ".*\\/article\\/.*"
+#   - ".*\\/blog\\/.*"
+#   - ".*\\/news\\/.*"
+# exclude_patterns:
+#   - ".*\\/tag\\/.*"
+#   - ".*\\/author\\/.*"
+#   - ".*\\/search.*"
+
+# FOR FORUM SITES
+# website_type: "forum"
+# include_patterns:
+#   - ".*\\/topic\\/.*"
+#   - ".*\\/thread\\/.*"
+#   - ".*\\/discussion\\/.*"
+# exclude_patterns:
+#   - ".*\\/user\\/.*"
+#   - ".*\\/private.*"
+#   - ".*\\/admin.*"
+
+# FOR GENERAL WEBSITES (catches most content)
+website_type: "general"
+include_patterns:
+  - ".*\\.html$"
+  - ".*\\.htm$"
+  - ".*\\.php$"
+  - ".*\\.jsp$"
+  - ".*\\.asp$"
+exclude_patterns:
+  - ".*\\.pdf$"
+  - ".*\\.doc$"
+  - ".*\\.zip$"
+  - ".*\\.exe$"
+  - ".*\\.js$"
+  - ".*\\.css$"
+  - ".*\\.jpg$"
+  - ".*\\.png$"
+  - ".*\\.gif$"
+  - ".*\\/search\\?.*"
+  - ".*\\/login.*"
+  - ".*\\/register.*"
+  - ".*\\/cart.*"
+  - ".*\\/checkout.*"
+
+# =============================================================================
+# LANGUAGE AND LOCALIZATION
+# =============================================================================
+
+# Prioritize specific language content (set to null for all languages)
+prioritize_language: null  # Examples: "en", "ar", "fr", "es", "de"
+
+# =============================================================================
+# SCRAPING METHOD AND PERFORMANCE
+# =============================================================================
+
+# Use Selenium for JavaScript-heavy sites (recommended for most modern websites)
+use_selenium: true
+
+# Number of concurrent workers (adjust based on your system and website limits)
+max_workers: 3
+
+# Maximum crawling depth from the base URL
+depth_limit: 10
+
+# =============================================================================
+# CONTENT FILTERING AND EXTRACTION
+# =============================================================================
+
+# Download images and media files
+download_media: false
+
+# Follow HTTP redirects
+follow_redirects: true
+
+# Respect robots.txt rules
+respect_robots: true
+
+# =============================================================================
+# AUTHENTICATION SETTINGS
+# =============================================================================
+# Enable login if the website requires authentication
+
+login_config:
+  enabled: false  # Set to true if login is required
+  
+  # Login page URL (required if login is enabled)
+  login_url: ""
+  
+  # Credentials (leave empty to be prompted during runtime)
+  username: ""
+  password: ""
+  
+  # Form field selectors (auto-detected if left empty)
+  username_field: "username"  # Can be CSS selector, ID, or name
+  password_field: "password"  # Can be CSS selector, ID, or name
+  submit_button: "submit"     # Can be CSS selector, ID, or name
+  
+  # Login verification
+  login_check_url: null  # URL to check if login was successful
+  success_indicators:    # Text/URLs that indicate successful login
+    - "dashboard"
+    - "profile"
+    - "logout"
+    - "welcome"
+    - "account"
+  failure_indicators:    # Text that indicates failed login
+    - "error"
+    - "invalid"
+    - "incorrect"
+    - "failed"
+    - "wrong"
+  
+  # Advanced login features
+  two_factor_enabled: false    # Enable if 2FA is required
+  captcha_handling: false      # Enable if CAPTCHA needs manual solving
+  session_duration: 3600       # Session validity in seconds (1 hour)
+  save_session: true           # Save login session for reuse
+  
+  # Actions to perform before/after login
+  pre_login_actions: []   # Example: [{"type": "click", "selector": ".cookie-accept"}]
+  post_login_actions: []  # Example: [{"type": "navigate", "url": "/dashboard"}]
+
+# =============================================================================
+# TECHNICAL SETTINGS
+# =============================================================================
+
+# Proxy settings (optional)
+proxy: null  # Example: "http://proxy.example.com:8080"
+
+# Rotate user agents to appear more human-like
+user_agent_rotation: true
+
+# Handle cookies and sessions
+handle_cookies: true
+
+# JavaScript execution timeout (seconds)
+javascript_timeout: 15
+
+# Number of scroll attempts for dynamic content loading
+scroll_attempts: 10
+
+# =============================================================================
+# OUTPUT SETTINGS
+# =============================================================================
+
+# Output format
+output_format: "json"  # Currently only "json" is supported
+
+# Save original HTML files alongside JSON data
+save_html: true
+
+# Compress output files (useful for large scraping jobs)
+compress_output: false
+
+# Save page screenshots (increases storage requirements significantly)
+save_screenshots: false
+
+# =============================================================================
+# CUSTOM CONTENT SELECTORS
+# =============================================================================
+# Define custom CSS selectors for specific content extraction
+# Leave empty for automatic detection
+
+custom_selectors:
+  # Example custom selectors (uncomment and modify as needed):
+  # main_content: ".main-content, .content, article, .post"
+  # title: "h1, .title, .page-title"
+  # navigation: ".nav, .navigation, .menu"
+  # sidebar: ".sidebar, .side-nav, aside"
+  # footer: "footer, .footer"
+  # breadcrumbs: ".breadcrumb, .breadcrumbs"
+  # pagination: ".pagination, .pager"
+  # comments: ".comments, .comment-section"
+  # author: ".author, .byline, .post-author"
+  # date: ".date, .published, .post-date"
+  # tags: ".tags, .categories, .labels"
+
+# =============================================================================
+# WEBSITE-SPECIFIC CONFIGURATIONS
+# =============================================================================
+# Advanced settings for specific website types or domains
+
+website_specific:
+  # Example configurations for different website types:
+  
+  # For sites with infinite scroll or load-more buttons
+  # infinite_scroll:
+  #   enabled: false
+  #   scroll_pause_time: 2
+  #   max_scrolls: 10
+  
+  # For sites with pagination
+  # pagination:
+  #   enabled: true
+  #   next_button_selector: ".next, .pagination-next"
+  #   page_number_pattern: "page=\\d+"
+  
+  # For sites requiring specific headers
+  # custom_headers:
+  #   "X-Requested-With": "XMLHttpRequest"
+  #   "Accept": "application/json"
+  
+  # For sites with complex navigation
+  # navigation_handling:
+  #   wait_for_element: ".content"
+  #   click_before_scrape: []
+  #   avoid_elements: [".advertisement", ".popup"]
+
+# =============================================================================
+# EXAMPLE CONFIGURATIONS FOR COMMON WEBSITE TYPES
+# =============================================================================
+
+# Uncomment one of the following sections based on your target website:
+
+# EXAMPLE 1: Documentation Site (like readthedocs, docs.python.org)
+# base_url: "https://docs.python.org/3/"
+# website_type: "documentation"
+# include_patterns:
+#   - ".*\\.html$"
+#   - ".*docs.*"
+# custom_selectors:
+#   main_content: ".section, .body, .document"
+
+# EXAMPLE 2: WordPress Blog
+# base_url: "https://example.wordpress.com"
+# website_type: "blog"
+# include_patterns:
+#   - ".*\\/\\d{4}\\/\\d{2}\\/.*"  # Date-based URLs
+#   - ".*\\/category\\/.*"
+# custom_selectors:
+#   main_content: ".entry-content, .post-content"
+#   title: ".entry-title, .post-title"
+
+# EXAMPLE 3: E-commerce Site
+# base_url: "https://shop.example.com"
+# website_type: "ecommerce"
+# include_patterns:
+#   - ".*\\/product\\/.*"
+#   - ".*\\/category\\/.*"
+# exclude_patterns:
+#   - ".*\\/cart.*"
+#   - ".*\\/account.*"
+
+# EXAMPLE 4: News Website
+# base_url: "https://news.example.com"
+# website_type: "news"
+# include_patterns:
+#   - ".*\\/article\\/.*"
+#   - ".*\\/story\\/.*"
+# custom_selectors:
+#   main_content: ".article-body, .story-content"
+#   author: ".byline, .author"
+#   date: ".publish-date, .article-date"

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Real-time Scraping Dashboard</title>
+    <style>
+        .task-progress { margin: 10px 0; padding: 10px; border: 1px solid #ddd; }
+        .progress-bar { width: 100%; height: 20px; background: #f0f0f0; }
+        .progress-fill { height: 100%; background: #4CAF50; transition: width 0.3s; }
+        .log-container { height: 300px; overflow-y: scroll; background: #000; color: #0f0; font-family: monospace; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Scraping Dashboard</h1>
+    
+    <div id="dashboard-stats">
+        <h2>System Stats</h2>
+        <div id="stats-content">Loading...</div>
+    </div>
+    
+    <div id="task-monitoring">
+        <h2>Task Monitoring</h2>
+        <input type="text" id="task-id-input" placeholder="Enter Task ID">
+        <button onclick="connectToTask()">Monitor Task</button>
+        
+        <div id="task-status"></div>
+        <div id="task-progress">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+            <div id="progress-text">0%</div>
+        </div>
+    </div>
+    
+    <div id="log-monitoring">
+        <h2>Live Logs</h2>
+        <div class="log-container" id="log-container"></div>
+    </div>
+
+    <script>
+        let dashboardSocket;
+        let taskSocket;
+        let logSocket;
+        
+        // Connect to dashboard
+        function connectToDashboard() {
+            dashboardSocket = new WebSocket('ws://localhost:8000/api/ws/dashboard');
+            
+            dashboardSocket.onopen = function() {
+                console.log('Connected to dashboard');
+            };
+            
+            dashboardSocket.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                handleDashboardUpdate(data);
+            };
+            
+            dashboardSocket.onclose = function() {
+                console.log('Dashboard connection closed');
+                // Reconnect after 5 seconds
+                setTimeout(connectToDashboard, 5000);
+            };
+        }
+        
+        // Connect to specific task
+        function connectToTask() {
+            const taskId = document.getElementById('task-id-input').value;
+            if (!taskId) return;
+            
+            if (taskSocket) {
+                taskSocket.close();
+            }
+            
+            taskSocket = new WebSocket(`ws://localhost:8000/api/ws/tasks/${taskId}`);
+            
+            taskSocket.onopen = function() {
+                console.log(`Connected to task ${taskId}`);
+            };
+            
+            taskSocket.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                handleTaskUpdate(data);
+            };
+            
+            // Also connect to logs
+            connectToLogs(taskId);
+        }
+        
+        // Connect to task logs
+        function connectToLogs(taskId) {
+            if (logSocket) {
+                logSocket.close();
+            }
+            
+            logSocket = new WebSocket(`ws://localhost:8000/api/ws/logs/${taskId}`);
+            
+            logSocket.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                if (data.type === 'log_line') {
+                    addLogLine(data.data);
+                }
+            };
+        }
+        
+        // Handle dashboard updates
+        function handleDashboardUpdate(data) {
+            if (data.type === 'initial_dashboard' || data.type === 'global_update') {
+                updateDashboardStats(data.data);
+            }
+        }
+        
+        // Handle task updates
+        function handleTaskUpdate(data) {
+            if (data.type === 'task_update' || data.type === 'initial_status') {
+                updateTaskStatus(data.data);
+            }
+        }
+        
+        // Update dashboard stats
+        function updateDashboardStats(stats) {
+            document.getElementById('stats-content').innerHTML = `
+                <p>Total Tasks: ${stats.total_tasks || 0}</p>
+                <p>Running: ${stats.running_tasks || 0}</p>
+                <p>Queued: ${stats.queued_tasks || 0}</p>
+                <p>Completed: ${stats.completed_tasks || 0}</p>
+                <p>Failed: ${stats.failed_tasks || 0}</p>
+                <p>Active Connections: ${stats.active_connections || 0}</p>
+            `;
+        }
+        
+        // Update task status
+        function updateTaskStatus(status) {
+            const progress = status.progress || {};
+            const progressPercent = progress.progress || 0;
+            
+            document.getElementById('task-status').innerHTML = `
+                <h3>Status: ${status.status}</h3>
+                <p>Phase: ${progress.phase || 'Unknown'}</p>
+                <p>Current URL: ${progress.current_url || 'N/A'}</p>
+                <p>Pages: ${progress.pages_completed || 0} / ${progress.total_pages || 0}</p>
+            `;
+            
+            document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+            document.getElementById('progress-text').textContent = `${progressPercent.toFixed(1)}%`;
+        }
+        
+        // Add log line
+        function addLogLine(logLine) {
+            const logContainer = document.getElementById('log-container');
+            const logElement = document.createElement('div');
+            logElement.textContent = logLine;
+            logContainer.appendChild(logElement);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        // Send ping periodically
+        function startPingInterval() {
+            setInterval(() => {
+                if (dashboardSocket && dashboardSocket.readyState === WebSocket.OPEN) {
+                    dashboardSocket.send(JSON.stringify({type: 'ping'}));
+                }
+                if (taskSocket && taskSocket.readyState === WebSocket.OPEN) {
+                    taskSocket.send(JSON.stringify({type: 'ping'}));
+                }
+                if (logSocket && logSocket.readyState === WebSocket.OPEN) {
+                    logSocket.send(JSON.stringify({type: 'ping'}));
+                }
+            }, 30000);
+        }
+        
+        // Initialize
+        window.onload = function() {
+            connectToDashboard();
+            startPingInterval();
+        };
+    </script>
+</body>
+</html>

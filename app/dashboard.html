@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Scraper Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .tab.active:hover {
+            background: #5a6fd8;
+        }
+
+        .content {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .status-indicator {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-queued { background: #ffc107; color: #000; }
+        .status-running { background: #17a2b8; color: #fff; }
+        .status-completed { background: #28a745; color: #fff; }
+        .status-failed { background: #dc3545; color: #fff; }
+
+        .task-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            color: #155724;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            color: #0c5460;
+        }
+
+        .search-results {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .search-result {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #28a745;
+        }
+
+        .search-result h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .search-result .metadata {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .search-result .content {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Web Scraper Dashboard</h1>
+            <p>Comprehensive web scraping with content processing and search capabilities</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('scraping')">Scraping</button>
+            <button class="tab" onclick="switchTab('analysis')">Website Analysis</button>
+            <button class="tab" onclick="switchTab('tasks')">Tasks</button>
+            <button class="tab" onclick="switchTab('search')">Search</button>
+            <button class="tab" onclick="switchTab('files')">Files</button>
+        </div>
+
+        <!-- Scraping Tab -->
+        <div id="scraping-tab" class="content">
+            <h2>Start Web Scraping</h2>
+            
+            <div class="grid">
+                <div>
+                    <div class="form-group">
+                        <label>Website URL</label>
+                        <input type="url" id="base_url" placeholder="https://example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Website Type</label>
+                        <select id="website_type">
+                            <option value="general">General</option>
+                            <option value="documentation">Documentation</option>
+                            <option value="blog">Blog</option>
+                            <option value="ecommerce">E-commerce</option>
+                            <option value="news">News</option>
+                            <option value="forum">Forum</option>
+                            <option value="wiki">Wiki</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Maximum Pages</label>
+                        <input type="number" id="max_pages" value="100" min="1" max="10000">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Delay (seconds)</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="number" id="delay_min" placeholder="Min" value="1.0" step="0.1" min="0.1">
+                            <input type="number" id="delay_max" placeholder="Max" value="3.0" step="0.1" min="0.1">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="use_selenium" checked>
+                            Use Selenium (for JavaScript-heavy sites)
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="save_html" checked>
+                            Save HTML files
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="respect_robots">
+                            Respect robots.txt
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Max Workers</label>
+                        <input type="number" id="max_workers" value="3" min="1" max="10">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Include Patterns (one per line)</label>
+                        <textarea id="include_patterns" rows="3" placeholder=".*\.html        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);#10;.*docs.*"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Exclude Patterns (one per line)</label>
+                        <textarea id="exclude_patterns" rows="3" placeholder=".*\.pdf        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);#10;.*\/search\?.*"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="startScraping()">Start Scraping</button>
+            <button class="btn btn-secondary" onclick="generateQuickConfig()">Quick Config</button>
+        </div>
+
+        <!-- Analysis Tab -->
+        <div id="analysis-tab" class="content hidden">
+            <h2>Website Analysis</h2>
+            <p>Analyze a website's structure to get optimal scraping recommendations.</p>
+
+            <div class="form-group">
+                <label>Website URL</label>
+                <input type="url" id="analysis_url" placeholder="https://example.com">
+            </div>
+
+            <button class="btn" onclick="analyzeWebsite()">Analyze Website</button>
+
+            <div id="analysis-results" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- Tasks Tab -->
+        <div id="tasks-tab" class="content hidden">
+            <h2>Active & Completed Tasks</h2>
+            <button class="btn btn-secondary" onclick="refreshTasks()">Refresh Tasks</button>
+            
+            <div id="tasks-list" style="margin-top: 20px;">
+                <p>Loading tasks...</p>
+            </div>
+        </div>
+
+        <!-- Search Tab -->
+        <div id="search-tab" class="content hidden">
+            <h2>Search Scraped Content</h2>
+            <p>Search through your scraped and processed content using semantic similarity.</p>
+
+            <div class="form-group">
+                <label>Search Query</label>
+                <input type="text" id="search_query" placeholder="Enter your search query">
+            </div>
+
+            <div class="form-group">
+                <label>Database Path</label>
+                <input type="text" id="search_db_path" value="vector_db">
+            </div>
+
+            <div class="form-group">
+                <label>Number of Results</label>
+                <input type="number" id="search_results" value="5" min="1" max="20">
+            </div>
+
+            <button class="btn" onclick="searchContent()">Search</button>
+
+            <div id="search-results" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- Files Tab -->
+        <div id="files-tab" class="content hidden">
+            <h2>Scraped Content Files</h2>
+            <button class="btn btn-secondary" onclick="refreshFiles()">Refresh Files</button>
+            
+            <div id="files-list" style="margin-top: 20px;">
+                <p>Loading files...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+        let activeTab = 'scraping';
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Update active tab
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+
+            // Show/hide content
+            document.querySelectorAll('.content').forEach(content => content.classList.add('hidden'));
+            document.getElementById(`${tabName}-tab`).classList.remove('hidden');
+
+            activeTab = tabName;
+
+            // Load data for specific tabs
+            if (tabName === 'tasks') refreshTasks();
+            if (tabName === 'files') refreshFiles();
+        }
+
+        // API helper function
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            try {
+                const options = {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                };
+
+                if (data) {
+                    options.body = JSON.stringify(data);
+                }
+
+                const response = await fetch(`${API_BASE}${endpoint}`, options);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API call failed:', error);
+                showAlert('API call failed: ' + error.message, 'error');
+                throw error;
+            }
+        }
+
+        // Show alert messages
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(alertDiv, container.firstChild.nextSibling);
+            
+            setTimeout(() => alertDiv.remove(), 5000);
+        }
+
+        // Start scraping
+        async function startScraping() {
+            const config = {
+                base_url: document.getElementById('base_url').value,
+                max_pages: parseInt(document.getElementById('max_pages').value),
+                delay_min: parseFloat(document.getElementById('delay_min').value),
+                delay_max: parseFloat(document.getElementById('delay_max').value),
+                use_selenium: document.getElementById('use_selenium').checked,
+                save_html: document.getElementById('save_html').checked,
+                respect_robots: document.getElementById('respect_robots').checked,
+                max_workers: parseInt(document.getElementById('max_workers').value),
+                include_patterns: document.getElementById('include_patterns').value.split('\n').filter(p => p.trim()),
+                exclude_patterns: document.getElementById('exclude_patterns').value.split('\n').filter(p => p.trim())
+            };
+
+            if (!config.base_url) {
+                showAlert('Please enter a website URL', 'error');
+                return;
+            }
+
+            try {
+                const result = await apiCall('/scrape', 'POST', config);
+                showAlert(`Scraping started! Task ID: ${result.task_id}`, 'success');
+                
+                // Switch to tasks tab and refresh
+                switchTab('tasks');
+            } catch (error) {
+                showAlert('Failed to start scraping', 'error');
+            }
+        }
+
+        // Generate quick config
+        async function generateQuickConfig() {
+            const url = document.getElementById('base_url').value;
+            const websiteType = document.getElementById('website_type').value;
+            const maxPages = parseInt(document.getElementById('max_pages').value);
+
+            if (!url) {
+                showAlert('Please enter a website URL', 'error');
+                return;
+            }
+
+            try {
+                const result = await apiCall('/quick-config', 'POST', {
+                    url: url,
+                    website_type: websiteType,
+                    max_pages: maxPages,
+                    use_login: false
+                });
+
+                // Apply the generated config to the form
+                const config = result.config;
+                document.getElementById('delay_min').value = config.delay_min;
+                document.getElementById('delay_max').value = config.delay_max;
+                document.getElementById('use_selenium').checked = config.use_selenium;
+                document.getElementById('include_patterns').value = config.include_patterns?.join('\n') || '';
+                document.getElementById('exclude_patterns').value = config.exclude_patterns?.join('\n') || '';
+
+                showAlert('Quick configuration applied!', 'success');
+            } catch (error) {
+                showAlert('Failed to generate quick config', 'error');
+            }
+        }
+
+        // Analyze website
+        async function analyzeWebsite() {
+            const url = document.getElementById('analysis_url').value;
+            
+            if (!url) {
+                showAlert('Please enter a website URL', 'error');
+                return;
+            }
+
+            const resultsDiv = document.getElementById('analysis-results');
+            resultsDiv.innerHTML = '<div class="loading"></div> Analyzing website...';
+
+            try {
+                const result = await apiCall('/analyze', 'POST', { url: url });
+                
+                if (result.status === 'success') {
+                    const analysis = result.analysis;
+                    const suggestedConfig = result.suggested_config;
+
+                    resultsDiv.innerHTML = `
+                        <div class="alert alert-success">Analysis completed successfully!</div>
+                        
+                        <h3>Website Information</h3>
+                        <p><strong>Title:</strong> ${analysis.basic_info.title}</p>
+                        <p><strong>Technology:</strong> ${analysis.basic_info.technology.join(', ') || 'Unknown'}</p>
+                        <p><strong>Page Size:</strong> ${(analysis.basic_info.page_size / 1024).toFixed(1)} KB</p>
+                        
+                        <h3>Suggested Configuration</h3>
+                        <p><strong>Website Type:</strong> ${suggestedConfig.website_type}</p>
+                        <p><strong>Use Selenium:</strong> ${suggestedConfig.use_selenium ? 'Yes' : 'No'}</p>
+                        <p><strong>Suggested Max Pages:</strong> ${suggestedConfig.max_pages}</p>
+                        <p><strong>Recommended Delays:</strong> ${suggestedConfig.delay_min}s - ${suggestedConfig.delay_max}s</p>
+                        
+                        <button class="btn" onclick="applyAnalysisConfig(${JSON.stringify(suggestedConfig).replace(/"/g, '&quot;')})">
+                            Apply Configuration
+                        </button>
+                    `;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = '<div class="alert alert-error">Analysis failed</div>';
+            }
+        }
+
+        // Apply analysis configuration
+        function applyAnalysisConfig(config) {
+            document.getElementById('base_url').value = config.base_url || document.getElementById('analysis_url').value;
+            document.getElementById('max_pages').value = config.max_pages;
+            document.getElementById('delay_min').value = config.delay_min;
+            document.getElementById('delay_max').value = config.delay_max;
+            document.getElementById('use_selenium').checked = config.use_selenium;
+            
+            // Switch to scraping tab
+            switchTab('scraping');
+            showAlert('Configuration applied! You can now start scraping.', 'success');
+        }
+
+        // Refresh tasks
+        async function refreshTasks() {
+            const tasksDiv = document.getElementById('tasks-list');
+            tasksDiv.innerHTML = '<div class="loading"></div> Loading tasks...';
+
+            try {
+                const tasks = await apiCall('/tasks');
+                
+                if (tasks.length === 0) {
+                    tasksDiv.innerHTML = '<p>No tasks found. Start a scraping job to see tasks here.</p>';
+                    return;
+                }
+
+                tasksDiv.innerHTML = tasks.map(task => `
+                    <div class="task-item">
+                        <div class="task-header">
+                            <div>
+                                <strong>Task ${task.task_id.substring(0, 8)}</strong>
+                                <span class="status-indicator status-${task.status}">${task.status}</span>
+                            </div>
+                            <div>
+                                <button class="btn btn-secondary" onclick="viewTask('${task.task_id}')">View</button>
+                                ${task.status === 'running' ? `<button class="btn btn-danger" onclick="cancelTask('${task.task_id}')">Cancel</button>` : ''}
+                            </div>
+                        </div>
+                        <p><strong>Created:</strong> ${new Date(task.created_at).toLocaleString()}</p>
+                        ${task.result ? `
+                            <p><strong>Result:</strong> ${task.result.pages_scraped || 0} pages scraped</p>
+                        ` : ''}
+                        ${task.error ? `
+                            <p><strong>Error:</strong> <span style="color: #dc3545;">${task.error}</span></p>
+                        ` : ''}
+                    </div>
+                `).join('');
+            } catch (error) {
+                tasksDiv.innerHTML = '<div class="alert alert-error">Failed to load tasks</div>';
+            }
+        }
+
+        // View task details
+        async function viewTask(taskId) {
+            try {
+                const task = await apiCall(`/tasks/${taskId}`);
+                
+                const details = `
+                    Task ID: ${task.task_id}
+                    Status: ${task.status}
+                    Created: ${new Date(task.created_at).toLocaleString()}
+                    Updated: ${new Date(task.updated_at).toLocaleString()}
+                    
+                    ${task.result ? `Results:
+- Pages scraped: ${task.result.pages_scraped || 0}
+- Failed URLs: ${task.result.failed_urls || 0}
+- Success rate: ${(task.result.success_rate || 0).toFixed(1)}%
+- Output directory: ${task.result.output_directory || 'N/A'}` : ''}
+                    
+                    ${task.error ? `Error: ${task.error}` : ''}
+                `;
+                
+                alert(details);
+            } catch (error) {
+                showAlert('Failed to load task details', 'error');
+            }
+        }
+
+        // Cancel task
+        async function cancelTask(taskId) {
+            if (!confirm('Are you sure you want to cancel this task?')) return;
+
+            try {
+                await apiCall(`/tasks/${taskId}`, 'DELETE');
+                showAlert('Task cancelled', 'success');
+                refreshTasks();
+            } catch (error) {
+                showAlert('Failed to cancel task', 'error');
+            }
+        }
+
+        // Search content
+        async function searchContent() {
+            const query = document.getElementById('search_query').value;
+            const dbPath = document.getElementById('search_db_path').value;
+            const nResults = parseInt(document.getElementById('search_results').value);
+
+            if (!query.trim()) {
+                showAlert('Please enter a search query', 'error');
+                return;
+            }
+
+            const resultsDiv = document.getElementById('search-results');
+            resultsDiv.innerHTML = '<div class="loading"></div> Searching...';
+
+            try {
+                const result = await apiCall('/search', 'POST', {
+                    query: query,
+                    db_path: dbPath,
+                    n_results: nResults,
+                    detailed: false
+                });
+
+                if (result.status === 'success' && result.results.length > 0) {
+                    resultsDiv.innerHTML = `
+                        <h3>Search Results for "${query}"</h3>
+                        <div class="search-results">
+                            ${result.results.map((item, index) => `
+                                <div class="search-result">
+                                    <h4>Result ${index + 1} (Relevance: ${((1 - item.distance) * 100).toFixed(1)}%)</h4>
+                                    <div class="metadata">
+                                        ${item.metadata.title ? `<strong>Title:</strong> ${item.metadata.title}<br>` : ''}
+                                        ${item.metadata.url ? `<strong>URL:</strong> <a href="${item.metadata.url}" target="_blank">${item.metadata.url}</a><br>` : ''}
+                                        ${item.metadata.content_type ? `<strong>Type:</strong> ${item.metadata.content_type}` : ''}
+                                    </div>
+                                    <div class="content">
+                                        ${item.text.substring(0, 300)}${item.text.length > 300 ? '...' : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    resultsDiv.innerHTML = '<div class="alert alert-info">No results found for your query.</div>';
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = '<div class="alert alert-error">Search failed</div>';
+            }
+        }
+
+        // Refresh files
+        async function refreshFiles() {
+            const filesDiv = document.getElementById('files-list');
+            filesDiv.innerHTML = '<div class="loading"></div> Loading files...';
+
+            try {
+                const result = await apiCall('/files/list');
+                
+                if (result.directories.length === 0) {
+                    filesDiv.innerHTML = '<p>No scraped content found. Start a scraping job first.</p>';
+                    return;
+                }
+
+                filesDiv.innerHTML = `
+                    <h3>Scraped Content Directories</h3>
+                    ${result.directories.map(dir => `
+                        <div class="task-item">
+                            <div class="task-header">
+                                <div>
+                                    <strong>${dir.name}</strong>
+                                </div>
+                                <div>
+                                    ${dir.has_report ? `<a href="/files/report/${dir.name}" target="_blank" class="btn btn-secondary">View Report</a>` : ''}
+                                    <button class="btn btn-success" onclick="downloadFiles('${dir.name}', 'json')">Download JSON</button>
+                                    <button class="btn btn-success" onclick="downloadFiles('${dir.name}', 'html')">Download HTML</button>
+                                </div>
+                            </div>
+                            <p><strong>JSON files:</strong> ${dir.json_files} | <strong>HTML files:</strong> ${dir.html_files}</p>
+                            <p><strong>Path:</strong> ${dir.path}</p>
+                            ${dir.has_database ? '<p><span style="color: #28a745;">✓</span> Database available</p>' : ''}
+                        </div>
+                    `).join('')}
+                `;
+            } catch (error) {
+                filesDiv.innerHTML = '<div class="alert alert-error">Failed to load files</div>';
+            }
+        }
+
+        // Download files
+        async function downloadFiles(directory, fileType) {
+            try {
+                const url = `/files/download/${directory}?file_type=${fileType}`;
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${directory}_${fileType}.zip`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showAlert(`Download started for ${directory} ${fileType} files`, 'success');
+            } catch (error) {
+                showAlert('Download failed', 'error');
+            }
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Web Scraper Dashboard initialized');
+            
+            // Load initial tasks
+            refreshTasks();
+            
+            // Auto-refresh tasks every 30 seconds if on tasks tab
+            setInterval(() => {
+                if (activeTab === 'tasks') {
+                    refreshTasks();
+                }
+            }, 30000);
+        });
+    </script>
+</body>
+</html>
